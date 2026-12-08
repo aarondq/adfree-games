@@ -34,7 +34,7 @@ body.t3{--tbl:radial-gradient(ellipse at center,#7a4f7f,#3d2240)}
 .opts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.opt{width:110px;height:140px;border-radius:12px;border:4px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff}.opt.sel{border-color:#ffd94a;box-shadow:0 0 0 4px #7a1f1f}
 </style></head><body class="t0"><div class="bar"><a href="index.html">⌂ Menu</a><button id="new">New Game</button><button id="undo">↶ Undo</button><button id="hint">💡 Hint</button><span class="msg" id="msg"></span><button id="verses">📖 My Verses</button><button id="look">🎨</button><button id="snd">Sound: Off</button></div><div id="g"></div>
 <div class="ov" id="ov"><div class="book" id="book"></div></div>
-<script>var SU=["♠","♥","♦","♣"],RK=["","A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+<script src="fun.js"></script><script>var SU=["♠","♥","♦","♣"],RK=["","A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 function red(c){return c.s===1||c.s===2}
 function ksDeal(rnd){rnd=rnd||Math.random;var d=[];for(var s=0;s<4;s++)for(var r=1;r<=13;r++)d.push({s:s,r:r,up:false});
 for(var i=d.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var x=d[i];d[i]=d[j];d[j]=x}
@@ -105,9 +105,10 @@ function unlockedBacks(){return Math.min(BACKS.length,1+Math.floor(P.wins/3))}fu
 function applyLook(){document.body.className="t"+P.tbl}applyLook();
 var sound=localStorage.getItem("judy_sound")==="1";function upS(){document.getElementById("snd").textContent="Sound: "+(sound?"On":"Off")}upS();document.getElementById("snd").onclick=function(){sound=!sound;localStorage.setItem("judy_sound",sound?"1":"0");upS()};var AC;function beep(f){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||660;g.gain.value=0.08;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+0.25);o.stop(AC.currentTime+0.3)}catch(e){}}
 function show(h){document.getElementById("book").innerHTML=h;document.getElementById("ov").classList.add("on")}function hide(){document.getElementById("ov").classList.remove("on")}
-var st,hist=[],credited=false;
+Fun.init({id:"ks",expected:800,miles:[50,100,200,300,400,500,600,700,800,1000],gap:15000,winBonus:200,winText:"🎉 Solitaire solved!"});
+var st,hist=[],credited=false,prevSuits=null;
 function save(){localStorage.setItem("judy_ks",JSON.stringify({st:st,hist:hist,cr:credited}))}
-function start(){st=ksWinnableDeal();hist=[];credited=false;hint=null;hide();save();draw()}
+function start(){pendingWin=false;st=ksWinnableDeal();hist=[];credited=false;hint=null;hide();prevSuits=null;Fun.newGame();save();draw()}
 var hint=null;
 function cardEl(c,top,W,H){var d=document.createElement("div");d.style.top=top+"px";d.style.height=H+"px";var fs=Math.max(24,W*0.32);d.style.fontSize=fs+"px";
 if(!c){d.className="c e";return d}if(!c.up){d.className="c down k"+P.back;d.setAttribute("data-sym",BACKS[P.back][0]);return d}d.className="c "+(red(c)?"r":"b");d.innerHTML=RK[c.r]+SU[c.s]+'<span class="big" style="font-size:'+(fs*1.5)+'px">'+SU[c.s]+'</span>';return d}
@@ -119,7 +120,7 @@ for(ci=0;ci<7;ci++){col=st.tab[ci];for(var i=0;i<col.length;i++){if(!col[i].up)c
 return{from:"stock"}}
 function allUp(){return !st.stock.length&&!st.waste.length&&st.tab.every(function(c){return c.every(function(x){return x.up})})}
 function autoFinish(){if(ksWon(st)||!allUp())return;var moved=false;for(var ci=0;ci<7;ci++){var col=st.tab[ci];if(col.length&&canFound(col[col.length-1],st)){var c=col.pop();st.found[c.s].push(c);moved=true;break}}if(moved){save();draw();setTimeout(autoFinish,180)}}
-function draw(){var g=document.getElementById("g");g.innerHTML="";var W=Math.min((innerWidth-40)/7.2,(innerHeight-120)/4.2),H=W*1.35,off=Math.max(30,W*0.36),offd=Math.max(14,W*0.15);g.style.maxWidth=(W*7.4)+"px";
+function draw(){var g=document.getElementById("g");g.innerHTML="";var W=Math.min((innerWidth-40)/7.2,(innerHeight-120-Fun.h())/4.2),H=W*1.35,off=Math.max(30,W*0.36),offd=Math.max(14,W*0.15);g.style.maxWidth=(W*7.4)+"px";
 var r1=document.createElement("div");r1.className="row";r1.style.height=(H+6)+"px";
 var s=document.createElement("div");s.className="slot";var e=cardEl(st.stock.length?{up:false}:null,0,W,H);if(!st.stock.length)e.innerHTML="↻";if(hint&&hint.from==="stock")e.classList.add("hint");s.appendChild(e);s.onclick=function(){act(function(){if(!st.stock.length&&!st.waste.length)return false;ksDraw(st);return true})};r1.appendChild(s);
 s=document.createElement("div");s.className="slot";e=cardEl(st.waste[st.waste.length-1]||null,0,W,H);if(hint&&hint.from==="waste")e.classList.add("hint");s.appendChild(e);s.onclick=function(){act(function(){return ksTap(st,{from:"waste"})})};r1.appendChild(s);
@@ -128,11 +129,16 @@ st.found.forEach(function(f,i){var s=document.createElement("div");s.className="
 var r2=document.createElement("div");r2.className="row";var maxh=H;st.tab.forEach(function(col,ci){var s=document.createElement("div");s.className="slot";var y=0;
 if(!col.length)s.appendChild(cardEl(null,0,W,H));col.forEach(function(c,i){var e=cardEl(c,y,W,H);if(hint&&hint.from==="tab"&&hint.col===ci&&i>=hint.idx)e.classList.add("hint");e.onclick=function(ev){ev.stopPropagation();act(function(){return ksTap(st,{from:"tab",col:ci,idx:i})})};s.appendChild(e);y+=c.up?off:offd});
 maxh=Math.max(maxh,y+H);r2.appendChild(s)});r2.style.height=maxh+"px";g.appendChild(r2);
-var n=st.found.reduce(function(a,f){return a+f.length},0);document.getElementById("msg").textContent="Blessing "+(P.wins+1)+" · "+n+" of 52 home";
+var n=st.found.reduce(function(a,f){return a+f.length},0);Fun.update({base:n*10,p:n/52});var full=st.found.filter(function(f){return f.length===13}).length;if(prevSuits!==null&&full>prevSuits&&full<4)Fun.say("✨ "+["","One suit","Two suits","Three suits"][full]+" complete!");prevSuits=full;
+document.getElementById("msg").textContent="Blessing "+(P.wins+1)+" · "+n+" of 52 home · Score "+Fun.score().toLocaleString();
 if(ksWon(st))won();else if(allUp())setTimeout(autoFinish,250)}
-function won(){var v,idx;if(!credited){credited=true;idx=P.wins%V.length;P.wins++;var nb=P.wins%3===0&&P.wins/3<BACKS.length,nt=P.wins%5===0&&P.wins/5<TABLES.length;saveP();save();beep(880);setTimeout(function(){beep(1100)},200)}else{idx=(P.wins-1)%V.length}
-v=V[idx];var extra="";if(credited&&P.wins%3===0&&P.wins/3<BACKS.length)extra+="<p>🎁 New card design: <b>"+BACKS[P.wins/3][1]+"</b> "+BACKS[P.wins/3][0]+"</p>";if(P.wins%5===0&&P.wins/5<TABLES.length)extra+="<p>🎁 New table: <b>"+TABLES[P.wins/5]+"</b></p>";
-show('<h2>📖 Blessing '+P.wins+' Revealed!</h2><div class="verse">“'+v[0]+'”</div><div class="ref">— '+v[1]+' (KJV)</div>'+extra+'<button onclick="start()">Next Game</button><button class="alt" onclick="hide()">Close</button>')}
+var pendingWin=false;
+function won(){if(credited){document.getElementById("msg").textContent="Blessing "+P.wins+" · Score "+Fun.score().toLocaleString();return}credited=true;pendingWin=true;Fun.finish({quiet:true});var idx=P.wins%V.length;P.wins++;saveP();save();beep(880);setTimeout(function(){beep(1100)},200);
+var v=V[idx],extra="";if(P.wins%3===0&&P.wins/3<BACKS.length)extra+="<div>🎁 New card design: <b>"+BACKS[P.wins/3][1]+"</b> "+BACKS[P.wins/3][0]+"</div>";if(P.wins%5===0&&P.wins/5<TABLES.length)extra+="<div>🎁 New table: <b>"+TABLES[P.wins/5]+"</b></div>";
+var rows=Fun.table(),r=0,i;for(i=0;i<rows.length;i++)if(rows[i].me)r=i+1;var place=r===1?"🏆 You finished 1st! Wonderful game!":("You finished "+(r===2?"2nd":r===3?"3rd":r+"th")+"! "+(rows[0]?rows[0].n:"")+" won this one.");
+document.getElementById("msg").textContent="Blessing "+P.wins+" · Score "+Fun.score().toLocaleString();
+Fun.say('<div style="font-size:30px">📖 Blessing '+P.wins+' Revealed!</div><div style="font-style:italic;margin:6px 0">“'+v[0]+'”</div><div style="font-size:26px">— '+v[1]+' (KJV)</div>'+extra+'<div style="margin-top:6px;font-size:26px">'+place+'</div>',{big:true,verse:true,dur:5000,flush:true});
+Fun.after(function(){if(pendingWin)start()})}
 function versesView(){var h='<h2>📖 My Verses</h2><p>You have collected '+Math.min(P.wins,V.length)+' of '+V.length+' verses.</p><div class="list">';for(var i=0;i<V.length;i++){h+=i<P.wins?'<p>✝ “'+V[i][0]+'” <b>— '+V[i][1]+'</b></p>':'<p class="locked">🔒 Verse '+(i+1)+' — win a game to reveal</p>'}show(h+'</div><button onclick="hide()">Close</button>')}
 function lookView(){var h='<h2>🎨 Choose Your Cards</h2><div class="opts">';var ub=unlockedBacks();BACKS.forEach(function(b,i){h+=i<ub?'<div class="opt c down k'+i+(P.back===i?' sel':'')+'" style="position:static" onclick="P.back='+i+';saveP();lookView();draw()">'+b[0]+'</div>':'<div class="opt" style="background:#ccc">🔒</div>'});
 h+='</div><h2>Table</h2><div class="opts">';var ut=unlockedTables();TABLES.forEach(function(t,i){h+=i<ut?'<button class="'+(P.tbl===i?'':'alt')+'" onclick="P.tbl='+i+';saveP();applyLook();lookView()">'+t+'</button>':'<button class="alt" disabled>🔒 '+t+'</button>'});

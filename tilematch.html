@@ -11,7 +11,7 @@ html,body{margin:0;height:100%;background:#1f4a3a;color:#fff;font-family:Verdana
 #tray div{background:#fffdf5;border-radius:10px;display:flex;align-items:center;justify-content:center;border:3px solid #2b5a8a}
 #tray .e{background:#7a5a33;border-color:#7a5a33}
 </style></head><body><div class="bar"><a href="index.html">⌂ Menu</a><button id="new">New Game</button><button id="undo">↶ Undo</button><span class="msg" id="msg"></span><button id="snd">Sound: Off</button></div><div class="banner" id="banner"></div><div id="tray"></div><div id="board"></div>
-<script>var TFACES=["🍓","🍊","🍋","🍏","🫐","🍒","🌼","🌹","🐱","🐶","🐤","⚽","🎁","☂️"];
+<script src="fun.js"></script><script>var TFACES=["🍓","🍊","🍋","🍏","🫐","🍒","🌼","🌹","🐱","🐶","🐤","⚽","🎁","☂️"];
 function tmLayout(){var p=[],r,c;for(r=0;r<5;r++)for(c=0;c<6;c++)p.push({x:2*c,y:2*r,z:0});
 for(r=0;r<4;r++)for(c=0;c<5;c++)p.push({x:2*c+1,y:2*r+1,z:1});
 for(r=0;r<2;r++)for(c=0;c<2;c++)p.push({x:4+2*c,y:2+2*r,z:2});return p;}
@@ -27,14 +27,15 @@ t.inTray=true;var pos=st.tray.length;for(var i=st.tray.length-1;i>=0;i--)if(st.t
 st.tray.splice(pos,0,id);var same=st.tray.filter(function(j){return st.tiles[j].f===t.f});
 if(same.length===3){same.forEach(function(j){st.tiles[j].gone=true;st.tiles[j].inTray=false});st.tray=st.tray.filter(function(j){return same.indexOf(j)<0})}
 if(st.tiles.every(function(x){return x.gone}))return "win";if(st.tray.length>=7)return "lose";return "";}</script><script>var sound=localStorage.getItem("judy_sound")==="1";function upS(){document.getElementById("snd").textContent="Sound: "+(sound?"On":"Off")}upS();document.getElementById("snd").onclick=function(){sound=!sound;localStorage.setItem("judy_sound",sound?"1":"0");upS()};var AC;function beep(f){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||660;g.gain.value=0.08;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+0.25);o.stop(AC.currentTime+0.3)}catch(e){}}function banner(t){var b=document.getElementById("banner");b.innerHTML=t||"";b.style.display=t?"block":"none"}
+Fun.init({id:"tm",expected:680,miles:[100,200,300,400,500,600,700,800,1000],gap:20000,winBonus:100,winText:"🎉 All matched!"});
 var st,hist=[];function save(){localStorage.setItem("judy_tm",JSON.stringify({st:st,hist:hist}))}
-function start(){st={tiles:tmDeal(),tray:[]};hist=[];banner("");save();draw()}
-function draw(){var B=document.getElementById("board");var u=Math.floor(Math.min((innerWidth-30)/12.5,(innerHeight-300)/10.5));var tw=u*2-4;
+function start(){st={tiles:tmDeal(),tray:[]};hist=[];banner("");Fun.newGame();save();draw()}
+function draw(){var B=document.getElementById("board");var u=Math.floor(Math.min((innerWidth-30)/12.5,(innerHeight-300-Fun.h())/10.5));var tw=u*2-4;
 B.style.width=(u*12+8)+"px";B.style.height=(u*10+8)+"px";B.innerHTML="";
 st.tiles.forEach(function(t){if(t.gone||t.inTray)return;var d=document.createElement("div");var c=covered(t,st.tiles);d.className="t"+(c?" cov":"");
 d.style.left=(t.x*u)+"px";d.style.top=(t.y*u)+"px";d.style.width=tw+"px";d.style.height=tw+"px";d.style.zIndex=t.z;d.style.fontSize=Math.max(24,tw*.6)+"px";d.textContent=t.f;d.onclick=function(){pick(t.id)};B.appendChild(d)});
 var T=document.getElementById("tray");T.innerHTML="";var s=Math.min(tw,Math.floor((innerWidth-80)/7));for(var i=0;i<7;i++){var d=document.createElement("div");var id=st.tray[i];d.className=id===undefined?"e":"";d.style.width=d.style.height=s+"px";d.style.fontSize=Math.max(24,s*.6)+"px";d.textContent=id===undefined?"":st.tiles[id].f;T.appendChild(d)}
-var left=st.tiles.filter(function(t){return !t.gone}).length;document.getElementById("msg").textContent=left+" tiles left";
+var left=st.tiles.filter(function(t){return !t.gone}).length;var tot=st.tiles.length;Fun.update({base:(tot-left)*10,p:(tot-left)/tot});if(left===0)Fun.finish();document.getElementById("msg").textContent=left+" tiles left · Score "+Fun.score().toLocaleString();
 if(left===0)banner("🎉 All matched! Well done! Tap New Game to play again.");else if(st.tray.length>=7)banner("The tray is full. Tap ↶ Undo to take a tile back.");else banner("")}
 function pick(id){var snap=JSON.stringify(st);var r=tmPick(st,id);if(r===null)return;hist.push(snap);if(hist.length>60)hist.shift();beep(700);save();draw()}
 document.getElementById("new").onclick=start;document.getElementById("undo").onclick=function(){var h=hist.pop();if(h){st=JSON.parse(h);save();draw()}};onresize=draw;
