@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1f4a3a"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png"><title>Mahjong</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mahjong</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{margin:0;height:100%;background:#1f4a3a;color:#fff;font-family:Verdana,Arial,sans-serif;font-size:24px}
 .bar{display:flex;gap:10px;padding:8px;background:#163528;flex-wrap:wrap;align-items:center}
 .bar button,.bar a{font-size:26px;padding:12px 18px;border-radius:12px;border:3px solid #fff;background:#fdf6e3;color:#111;text-decoration:none;font-weight:bold;min-height:60px}
@@ -10,7 +10,7 @@ html,body{margin:0;height:100%;background:#1f4a3a;color:#fff;font-family:Verdana
 .t.sel{background:#ffe066;border-color:#c00}.t.hint{background:#9fe8a6}
 </style></head><body><div class="bar"><a href="index.html">⌂ Menu</a><button id="new">New Game</button><button id="undo">↶ Undo</button><span class="msg" id="msg"></span><button id="snd">Sound: Off</button></div><div class="banner" id="banner"></div><div style="text-align:center"><button id="hintb" class="bb">💡 Hint</button> <button id="shuf" class="bb">🔀 Shuffle</button></div><div id="board"></div>
 <style>.bb{font-size:26px;padding:10px 22px;border-radius:12px;border:3px solid #fff;background:#fdf6e3;font-weight:bold;margin:6px}</style>
-<script src="fun.js"></script><script src="track.js"></script><script>var FACES=["🌸","🍎","🐟","🌙","⭐","🍀","🐦","🌻","🍇","❤️","🔔","🍋","🐞","☀️","🦋","🌷"];
+<script src="fun.js"></script><script>var FACES=["🌸","🍎","🐟","🌙","⭐","🍀","🐦","🌻","🍇","❤️","🔔","🍋","🐞","☀️","🦋","🌷"];
 function layout(){var p=[];for(var r=0;r<5;r++)for(var c=0;c<8;c++)p.push({x:c,y:r,z:0});
 for(r=1;r<4;r++)for(c=1;c<7;c++)p.push({x:c,y:r,z:1});
 for(c=2;c<6;c++)p.push({x:c,y:2,z:2});return p;}

@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1f4a3a"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png"><title>Bible Solitaire</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bible Solitaire</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{margin:0;height:100%;font-family:Georgia,"Times New Roman",serif;font-size:24px;color:#fff}
 body{background:var(--tbl);transition:background .3s}
 body.t0{--tbl:radial-gradient(ellipse at center,#2f6b4f,#173d2c)}
@@ -34,7 +34,7 @@ body.t3{--tbl:radial-gradient(ellipse at center,#7a4f7f,#3d2240)}
 .opts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.opt{width:110px;height:140px;border-radius:12px;border:4px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff}.opt.sel{border-color:#ffd94a;box-shadow:0 0 0 4px #7a1f1f}
 </style></head><body class="t0"><div class="bar"><a href="index.html">⌂ Menu</a><button id="new">New Game</button><button id="undo">↶ Undo</button><button id="hint">💡 Hint</button><span class="msg" id="msg"></span><button id="verses">📖 My Verses</button><button id="look">🎨</button><button id="snd">Sound: Off</button></div><div id="g"></div>
 <div class="ov" id="ov"><div class="book" id="book"></div></div>
-<script src="fun.js"></script><script src="track.js"></script><script>var SU=["♠","♥","♦","♣"],RK=["","A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+<script src="fun.js"></script><script>var SU=["♠","♥","♦","♣"],RK=["","A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 function red(c){return c.s===1||c.s===2}
 function ksDeal(rnd){rnd=rnd||Math.random;var d=[];for(var s=0;s<4;s++)for(var r=1;r<=13;r++)d.push({s:s,r:r,up:false});
 for(var i=d.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var x=d[i];d[i]=d[j];d[j]=x}

@@ -45,8 +45,11 @@ def main():
         wait_up(base + "/healthz")
         status, body, _ = get(base + "/index.html")
         assert status == 200 and b"track.js" in body
+        assert b"track.js" not in (ROOT / "index.html").read_bytes()
         status, body, _ = get(base + "/solitaire.html")
         assert b"track.js" in body and b"Next Game" not in body
+        assert b"track.js" not in (ROOT / "solitaire.html").read_bytes()
+        assert b"judy-games-v4" in (ROOT / "sw.js").read_bytes()
 
         events = {
             "events": [

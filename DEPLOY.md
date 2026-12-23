@@ -1,8 +1,8 @@
 # Deploy Judy's Games on the home server
 
-The games stay static HTML. A small Python 3 server (standard library only) serves them, records usage in SQLite, and hosts the private stats page. This fits a Debian or Ubuntu LXC on the Proxmox host: one process, well under 256 MB RAM, and a few megabytes of disk.
+The existing game files stay exactly as they are, so the current games and the GitHub Pages site keep working. A small Python 3 server (standard library only) serves those same files, adds the tracker only when it serves a page, records usage in SQLite, and hosts the private stats page. This fits a Debian or Ubuntu LXC on the Proxmox host: one process, well under 256 MB RAM, and a few megabytes of disk.
 
-GitHub Pages can still show the games, but tracking and `/stats` only work on this home-server deployment.
+Tracking and `/stats` run only on this home-server deployment.
 
 Recommended address: pick a free LAN IP, for example `10.20.30.50`. The Windows lab VMs already use `.241`–`.243`, and the Proxmox host is `.240`.
 

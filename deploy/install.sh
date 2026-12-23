@@ -12,10 +12,8 @@ apt-get install -y python3
 id judy >/dev/null 2>&1 || useradd --system --home /var/lib/judy-games --shell /usr/sbin/nologin judy
 mkdir -p /opt/judy-games /var/lib/judy-games
 cp -a "$ROOT/index.html" "$ROOT/mahjong.html" "$ROOT/tilematch.html" "$ROOT/solitaire.html" "$ROOT/balloons.html" \
-  "$ROOT/fun.js" "$ROOT/track.js" "$ROOT/sw.js" "$ROOT/stats.html" "$ROOT/manifest.webmanifest" "$ROOT/server.py" \
+  "$ROOT/fun.js" "$ROOT/track.js" "$ROOT/sw.js" "$ROOT/stats.html" "$ROOT/server.py" \
   /opt/judy-games/
-rm -rf /opt/judy-games/icons
-cp -a "$ROOT/icons" /opt/judy-games/icons
 chown -R root:root /opt/judy-games
 chown -R judy:judy /var/lib/judy-games
 if [ ! -f /etc/judy-games.env ]; then

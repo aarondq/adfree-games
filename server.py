@@ -52,6 +52,13 @@ STATIC_TYPES = {
     ".txt": "text/plain; charset=utf-8",
 }
 
+GAME_PAGES = {
+    "index.html",
+    "mahjong.html",
+    "tilematch.html",
+    "solitaire.html",
+    "balloons.html",
+}
 PUBLIC_FILES = {
     "index.html",
     "mahjong.html",
@@ -61,7 +68,6 @@ PUBLIC_FILES = {
     "fun.js",
     "track.js",
     "sw.js",
-    "manifest.webmanifest",
     "stats.html",
 }
 
@@ -600,13 +606,15 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             self.send_json(404, {"error": "not found"})
             return
-        allowed = rel in PUBLIC_FILES or rel.startswith("icons/")
+        allowed = rel in PUBLIC_FILES
         if not allowed or not candidate.is_file():
             self.send_json(404, {"error": "not found"})
             return
         suffix = candidate.suffix.lower()
         content_type = STATIC_TYPES.get(suffix, "application/octet-stream")
         data = candidate.read_bytes()
+        if rel in GAME_PAGES:
+            data = with_tracking(data)
         cache = "no-cache"
         self.send_response(200)
         self.send_header("Content-Type", content_type)
@@ -616,6 +624,24 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(data)
+
+
+def with_tracking(data: bytes) -> bytes:
+    """Add the tracker when the home server serves a game page.
+
+    The files on disk stay unchanged, so GitHub Pages and the current games
+    keep working exactly as they do now.
+    """
+    text = data.decode("utf-8")
+    tag = '<script src="track.js"></script>'
+    if tag in text:
+        return data
+    needle = '<script src="fun.js"></script>'
+    if needle in text:
+        text = text.replace(needle, needle + tag, 1)
+    else:
+        text = text.replace("</body>", tag + "</body>", 1)
+    return text.encode("utf-8")
 
 
 def login_page(bad: bool) -> str:
