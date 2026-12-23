@@ -1,0 +1,7 @@
+.git
+data
+__pycache__
+*.sqlite
+DEPLOY.md
+tests
+deploy

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Judy game stats</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f1e8;color:#1b1b1b;font-family:Verdana,Arial,sans-serif}
+header{background:#1f4a3a;color:#fff;padding:18px 22px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+h1{margin:0;font-size:28px;flex:1}
+header a,header button{font-size:16px;padding:10px 14px;border-radius:10px;border:0;background:#fdf6e3;color:#111;text-decoration:none;font-weight:bold;cursor:pointer}
+main{padding:18px;max-width:1100px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+.card{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card b{display:block;font-size:28px;margin-top:6px}
+h2{font-size:22px;margin:22px 0 10px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #e6e0d2;font-size:15px}
+th{background:#efe8d8}
+.bars{background:#fff;border-radius:12px;padding:12px}
+.barrow{display:grid;grid-template-columns:110px 1fr 90px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.track{background:#efe8d8;border-radius:8px;height:16px;overflow:hidden}
+.fill{background:#2e9a6a;height:100%}
+.muted{color:#555}
+.err{background:#fde8e8;color:#7a1f1f;padding:12px;border-radius:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Judy game stats</h1>
+  <a href="api/export?format=csv">Export CSV</a>
+  <a href="api/export?format=json">Export JSON</a>
+  <form method="post" action="stats/logout" style="margin:0"><button type="submit">Sign out</button></form>
+</header>
+<main>
+  <p class="muted" id="stamp">Loading…</p>
+  <div id="err"></div>
+  <div class="cards" id="cards"></div>
+  <h2>Games</h2>
+  <table>
+    <thead><tr><th>Game</th><th>Opens</th><th>Started</th><th>Won</th><th>Lost</th><th>Play time</th><th>Best score</th></tr></thead>
+    <tbody id="games"></tbody>
+  </table>
+  <h2>Play time by day</h2>
+  <div class="bars" id="days"></div>
+  <h2>Recent sessions</h2>
+  <table>
+    <thead><tr><th>Started</th><th>Game</th><th>Duration</th><th>Started games</th><th>Won</th><th>Lost</th><th>Score</th></tr></thead>
+    <tbody id="recent"></tbody>
+  </table>
+</main>
+<script>
+function fmtMs(ms){
+  ms=Math.max(0,ms||0);
+  if(ms<60000)return Math.round(ms/1000)+" sec";
+  var m=Math.round(ms/60000);
+  if(m<60)return m+" min";
+  var h=Math.floor(m/60), r=m%60;
+  return h+" hr "+r+" min";
+}
+function localDay(ts){
+  var d=new Date(ts);
+  if(isNaN(d.getTime()))return "";
+  var m=String(d.getMonth()+1).padStart(2,"0");
+  var day=String(d.getDate()).padStart(2,"0");
+  return d.getFullYear()+"-"+m+"-"+day;
+}
+function fmtWhen(ts){
+  if(!ts)return "—";
+  var d=new Date(ts);
+  if(isNaN(d.getTime()))return ts;
+  return d.toLocaleString();
+}
+function label(game){
+  return ({mahjong:"Mahjong",tilematch:"Tile Match",solitaire:"Solitaire",balloons:"Balloons",hub:"Menu"})[game]||game;
+}
+fetch("api/stats",{credentials:"same-origin"}).then(function(r){
+  if(r.status===401){location.href="stats";return null}
+  if(!r.ok)throw new Error("Could not load stats");
+  return r.json();
+}).then(function(data){
+  if(!data)return;
+  document.getElementById("stamp").textContent="Updated "+fmtWhen(data.generatedAt)+". Play time counts only while a game page is on screen.";
+  var cards=document.getElementById("cards");
+  var top=data.games[0];
+  cards.innerHTML=
+    card("Sessions", data.totals.sessions)+
+    card("Total play time", fmtMs(data.totals.playMs))+
+    card("This week", fmtMs(data.totals.weekPlayMs))+
+    card("Most played", top&&top.playMs?label(top.game):"—");
+  document.getElementById("games").innerHTML=data.games.map(function(g){
+    return "<tr><td>"+label(g.game)+"</td><td>"+g.opens+"</td><td>"+g.starts+"</td><td>"+g.wins+"</td><td>"+g.losses+"</td><td>"+fmtMs(g.playMs)+"</td><td>"+(g.bestScore==null?"—":g.bestScore)+"</td></tr>";
+  }).join("");
+  var byDay={};
+  (data.playSessions||[]).forEach(function(s){
+    var day=localDay(s.startedAt);
+    if(day)byDay[day]=(byDay[day]||0)+(s.durationMs||0);
+  });
+  var days=[];
+  var now=new Date();
+  for(var i=13;i>=0;i--){
+    var d=new Date(now.getFullYear(), now.getMonth(), now.getDate()-i);
+    var key=localDay(d.toISOString());
+    days.push({day:key, playMs:byDay[key]||0});
+  }
+  var weekStart=new Date(now.getFullYear(), now.getMonth(), now.getDate()-((now.getDay()+6)%7));
+  var weekMs=0;
+  Object.keys(byDay).forEach(function(day){
+    if(day>=localDay(weekStart.toISOString())) weekMs+=byDay[day];
+  });
+  document.querySelectorAll("#cards .card b")[2].textContent=fmtMs(weekMs);
+  var max=1;
+  days.forEach(function(d){if(d.playMs>max)max=d.playMs});
+  document.getElementById("days").innerHTML=days.map(function(d){
+    var pct=Math.round((d.playMs/max)*100);
+    return "<div class='barrow'><span>"+d.day.slice(5)+"</span><div class='track'><div class='fill' style='width:"+pct+"%'></div></div><span>"+fmtMs(d.playMs)+"</span></div>";
+  }).join("");
+  document.getElementById("recent").innerHTML=data.recentSessions.map(function(s){
+    return "<tr><td>"+fmtWhen(s.startedAt)+"</td><td>"+label(s.game)+"</td><td>"+fmtMs(s.durationMs)+"</td><td>"+(s.starts||0)+"</td><td>"+(s.wins||0)+"</td><td>"+(s.losses||0)+"</td><td>"+(s.score==null?"—":s.score)+"</td></tr>";
+  }).join("")||"<tr><td colspan='7'>No sessions yet.</td></tr>";
+}).catch(function(err){
+  document.getElementById("err").innerHTML="<p class='err'>"+err.message+"</p>";
+});
+function card(title, value){
+  return "<div class='card'>"+title+"<b>"+value+"</b></div>";
+}
+</script>
+</body>
+</html>

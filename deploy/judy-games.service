@@ -1,0 +1,25 @@
+[Unit]
+Description=Judy's Games
+After=network.target
+
+[Service]
+Type=simple
+User=judy
+Group=judy
+WorkingDirectory=/opt/judy-games
+Environment=HOST=0.0.0.0
+Environment=PORT=8080
+Environment=DATA_DIR=/var/lib/judy-games
+EnvironmentFile=-/etc/judy-games.env
+ExecStart=/usr/bin/python3 /opt/judy-games/server.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/judy-games
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

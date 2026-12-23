@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tile Match</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1f4a3a"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png"><title>Tile Match</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{margin:0;height:100%;background:#1f4a3a;color:#fff;font-family:Verdana,Arial,sans-serif;font-size:24px}
 .bar{display:flex;gap:10px;padding:8px;background:#163528;flex-wrap:wrap;align-items:center}
 .bar button,.bar a{font-size:26px;padding:12px 18px;border-radius:12px;border:3px solid #fff;background:#fdf6e3;color:#111;text-decoration:none;font-weight:bold;min-height:60px}
@@ -11,7 +11,7 @@ html,body{margin:0;height:100%;background:#1f4a3a;color:#fff;font-family:Verdana
 #tray div{background:#fffdf5;border-radius:10px;display:flex;align-items:center;justify-content:center;border:3px solid #2b5a8a}
 #tray .e{background:#7a5a33;border-color:#7a5a33}
 </style></head><body><div class="bar"><a href="index.html">⌂ Menu</a><button id="new">New Game</button><button id="undo">↶ Undo</button><span class="msg" id="msg"></span><button id="snd">Sound: Off</button></div><div class="banner" id="banner"></div><div id="tray"></div><div id="board"></div>
-<script src="fun.js"></script><script>var TFACES=["🍓","🍊","🍋","🍏","🫐","🍒","🌼","🌹","🐱","🐶","🐤","⚽","🎁","☂️"];
+<script src="fun.js"></script><script src="track.js"></script><script>var TFACES=["🍓","🍊","🍋","🍏","🫐","🍒","🌼","🌹","🐱","🐶","🐤","⚽","🎁","☂️"];
 function tmLayout(){var p=[],r,c;for(r=0;r<5;r++)for(c=0;c<6;c++)p.push({x:2*c,y:2*r,z:0});
 for(r=0;r<4;r++)for(c=0;c<5;c++)p.push({x:2*c+1,y:2*r+1,z:1});
 for(r=0;r<2;r++)for(c=0;c<2;c++)p.push({x:4+2*c,y:2+2*r,z:2});return p;}

@@ -1,0 +1,17 @@
+services:
+  games:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - judy-data:/data
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8080"
+      DATA_DIR: /data
+      STATS_PASSCODE: ${STATS_PASSCODE:-}
+    restart: unless-stopped
+    mem_limit: 256m
+
+volumes:
+  judy-data:
